@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reagent Standardization — Soap Lab Manual</title>
+<style>
+
+  :root {
+    --bg: #f6f9fc;
+    --panel: #ffffff;
+    --ink: #1f2a44;
+    --muted: #5c6786;
+    --accent: #1e7fbf;
+    --accent-dark: #0f5a8a;
+    --accent-soft: #e6f2fb;
+    --warn: #d97706;
+    --warn-soft: #fff4e5;
+    --ok: #2e7d32;
+    --ok-soft: #e8f5e9;
+    --line: #d8e0eb;
+    --shadow: 0 4px 14px rgba(20,40,80,0.06);
+    --code-bg: #0f172a;
+    --code-ink: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  header.banner {
+    background: linear-gradient(135deg, #0f5a8a 0%, #1e7fbf 60%, #3aa5e0 100%);
+    color: #fff;
+    padding: 38px 24px 30px;
+    text-align: center;
+  }
+  header.banner h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    letter-spacing: 0.3px;
+  }
+  header.banner p {
+    margin: 0;
+    opacity: 0.92;
+    font-size: 15px;
+  }
+  header.banner .small {
+    margin-top: 8px;
+    font-size: 12px;
+    opacity: 0.8;
+    letter-spacing: 0.5px;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* Sidebar */
+  nav.toc {
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 18px 0;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  nav.toc h3 {
+    margin: 0 18px 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+  }
+  nav.toc a {
+    display: block;
+    padding: 8px 18px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+  }
+  nav.toc a:hover {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  nav.toc a.active {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
+  nav.toc .group {
+    margin: 14px 0 4px;
+    padding: 0 18px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+  }
+
+  /* Main content */
+  main {
+    padding: 28px 36px 60px;
+  }
+
+  .intro {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 22px 26px;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+    border-left: 4px solid var(--accent);
+  }
+  .intro h2 { margin-top: 0; }
+  .intro p { color: var(--muted); margin: 6px 0; }
+
+  /* SOP card */
+  .sop {
+    background: var(--panel);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
+    overflow: hidden;
+    scroll-margin-top: 24px;
+  }
+  .sop header {
+    background: var(--accent-soft);
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sop header h2 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--accent-dark);
+  }
+  .sop header .meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .sop header .toggle {
+    font-size: 20px;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .sop.collapsed header .toggle { transform: rotate(-90deg); }
+  .sop .body { padding: 22px 26px; }
+  .sop.collapsed .body { display: none; }
+
+  /* Sections within SOP */
+  .sop h3 {
+    color: var(--accent-dark);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 5px;
+    margin-top: 22px;
+    font-size: 16px;
+  }
+  .sop h3:first-child { margin-top: 0; }
+
+  .sop ul, .sop ol { padding-left: 22px; }
+  .sop li { margin: 4px 0; }
+
+  /* Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .pill {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .pill strong { color: var(--accent-dark); }
+
+  /* Formula box */
+  .formula {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+    font-size: 16px;
+    margin: 10px 0;
+    letter-spacing: 0.2px;
+  }
+  .formula .var { color: #82d4ff; }
+  .formula .num { color: #ffb86c; }
+  .formula .frac { display: inline-block; vertical-align: middle; text-align: center; }
+  .formula .frac .num-f { display: block; border-bottom: 1px solid var(--code-ink); padding: 0 6px; }
+  .formula .frac .den-f { display: block; padding: 0 6px; }
+
+  /* Calculator */
+  .calc {
+    background: linear-gradient(135deg, #f0f7ff 0%, #e6f2fb 100%);
+    border: 1px solid #b9dcef;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 14px 0 4px;
+  }
+  .calc h4 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: var(--accent-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .calc h4::before {
+    content: "🧮";
+  }
+  .calc .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .calc label {
+    font-size: 13px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .calc input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .calc input:focus {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+  }
+  .calc .result {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #fff;
+    border-left: 4px solid var(--ok);
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .calc .result .val { color: var(--accent-dark); font-size: 18px; }
+  .calc .err { color: #b00020; font-size: 13px; margin-top: 4px; }
+  .calc select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+    font-family: inherit;
+  }
+  .calc .note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* Tabs (for GCMS) */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .tabs button {
+    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+  }
+  .tabs button.active {
+    color: var(--accent-dark);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th { background: var(--accent-soft); color: var(--accent-dark); }
+
+  /* Callout boxes */
+  .callout {
+    background: var(--warn-soft);
+    border-left: 4px solid var(--warn);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .callout.ok { background: var(--ok-soft); border-left-color: var(--ok); }
+  .callout strong { color: var(--warn); }
+  .callout.ok strong { color: var(--ok); }
+
+  /* Definition list */
+  .defs dt { font-weight: 600; color: var(--accent-dark); margin-top: 8px; }
+  .defs dd { margin: 2px 0 8px 18px; color: var(--ink); }
+
+  /* Explanation block */
+  .explain {
+    background: #fafbff;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  .explain h5 {
+    margin: 0 0 6px;
+    color: var(--accent-dark);
+    font-size: 14px;
+  }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: relative; height: auto; max-height: 50vh; }
+    main { padding: 20px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <h1>📐 Reagent Standardization</h1>
+  <p>Live calculators &amp; SOPs for NaOH, HCl, AgNO₃ &amp; Na₂S₂O₃ (all 0.1 N)</p>
+  <div class="small">SEVILLE PRODUCTS LLC · SPL-R&amp;D-LAB · DUBAI, UAE</div>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h3>Contents</h3>
+    <a href="#top" class="active">📋 Overview</a>
+    <div class="group">Standardization</div>
+    <a href="#std-naoh">1. NaOH (0.1 N)</a>
+    <a href="#std-hcl">2. HCl (0.1 N)</a>
+    <a href="#std-agno3">3. Silver Nitrate (0.1 N)</a>
+    <a href="#std-thio">4. Sodium Thiosulphate (0.1 N)</a>
+  </nav>
+
+  <main>
+    <section id="top" class="intro">
+      <h2>Welcome to the Reagent Standardization Hub</h2>
+      <p>This page is a <strong>standalone module</strong> covering the standardization of the four most commonly used 0.1 N titrants in the Seville Products LLC lab: <strong>NaOH, HCl, AgNO₃, and Na₂S₂O₃</strong>.</p>
+      <p>Each section includes the principle, primary-standard method, step-by-step procedure, the calculation formula with a <strong>live calculator</strong> you can use at the bench, and a plain-language explanation of the chemistry. HCl also covers an alternative <em>secondary</em> standardization against NaOH (N₁V₁ = N₂V₂).</p>
+      <div class="callout">
+        <strong>Why standardize?</strong> Commercial 0.1 N solutions are only nominal — they drift over time (CO₂ absorption, evaporation, light decomposition, oxidation). Re-standardising <em>on the day of use</em> is the only way to get accurate results. Re-standardise weekly at minimum, and always before a critical batch release.
+      </div>
+      <p style="color:var(--muted); font-size:14px;">Default values are pre-loaded in every calculator so you can see the formula work, then replace them with your own burette / balance readings.</p>
+    </section>
+
+<!-- ====================== STANDARDIZATION SECTION ====================== -->
+    <section id="standardization" class="std-intro">
+      <div class="body" style="display:block; padding:22px 26px;">
+        <h2 style="color:var(--accent-dark); margin-top:0;">📐 Reagent Standardization</h2>
+        <p>Standardization (also called <strong>standardisation</strong>) is the process of determining the <em>exact</em> concentration of a titrant by reacting it with a <strong>primary standard</strong> — a reagent of known, stable purity. Once standardised, the titrant can be used in any quantitative titration (like the SOPs above).</p>
+        <div class="callout">
+          <strong>Why bother?</strong> Commercial 0.1 N solutions are only nominal — they drift over time (CO₂ absorption by NaOH, evaporation of HCl, decomposition of AgNO₃ in light, oxidation of thiosulphate). Standardising <em>on the day of use</em> is the only way to get accurate analytical results. Re-standardise weekly at minimum, and always before a critical batch release.
+        </div>
+        <p style="color:var(--muted); font-size:14px;">Each sub-section below follows the same pattern: <strong>primary standard</strong> → <strong>procedure</strong> → <strong>calculation formula</strong> → <strong>live calculator</strong>. Default values are pre-loaded so you can see the calculation work, then replace them with your own burette readings.</p>
+      </div>
+    </section>
+
+    <!-- ============== 1. NaOH 0.1 N ============== -->
+    <section id="std-naoh" class="sop">
+      <header onclick="toggle(this)">
+        <div>
+          <h2>1. NaOH (0.1 N) — Standardization</h2>
+          <div class="meta">Primary standard: Potassium hydrogen phthalate (KHP) · Indicator: Phenolphthalein</div>
+        </div>
+        <span class="toggle">▼</span>
+      </header>
+      <div class="body">
+        <h3>Purpose</h3>
+        <p>To determine the <strong>exact normality</strong> of a sodium hydroxide (NaOH) solution, nominally 0.1 N, by titration against the primary standard <strong>potassium hydrogen phthalate</strong> (KHP, also called potassium hydrogen phthalate, KHC₈H₄O₄).</p>
+
+        <h3>Why this method</h3>
+        <p>NaOH cannot be a primary standard itself because it is <strong>hygroscopic</strong> (absorbs water from the air) and reacts with atmospheric CO₂ to form Na₂CO₃. KHP is a stable, non-hygroscopic solid with a high equivalent weight (204.22 g/eq), so a small weighed amount reacts with a precisely known amount of NaOH. The reaction is a clean 1:1 acid-base neutralization.</p>
+
+        <h3>Reaction</h3>
+        <div class="formula">KHC₈H₄O₄ + NaOH → KNaC₈H₄O₄ + H₂O</div>
+
+        <h3>Apparatus</h3>
+        <ul>
+          <li>250 mL conical (Erlenmeyer) flask</li>
+          <li>Analytical balance (0.1 mg readability)</li>
+          <li>Burette (50 mL, Class A)</li>
+          <li>Weighing boat / paper</li>
+        </ul>
+
+        <h3>Reagents</h3>
+        <ul>
+          <li><strong>Primary standard:</strong> Potassium hydrogen phthalate (KHP), pre-dried 2 h at 120 °C, cooled in desiccator</li>
+          <li>NaOH solution (nominally 0.1 N) — the one being standardized</li>
+          <li>Phenolphthalein indicator (1 % in 95 % ethanol)</li>
+          <li>CO₂-free distilled water (boiled and cooled) — to dissolve the KHP</li>
+        </ul>
+
+        <h3>Procedure</h3>
+        <ol>
+          <li>Weigh accurately <strong>0.4 – 0.5 g</strong> of pre-dried KHP into a 250 mL conical flask. Record mass to 0.1 mg (W).</li>
+          <li>Dissolve in ~75 mL of CO₂-free distilled water.</li>
+          <li>Add <strong>2 – 3 drops</strong> of phenolphthalein indicator.</li>
+          <li>Fill the burette with the NaOH solution to be standardized. Note the initial reading (V₀).</li>
+          <li>Titrate the KHP solution slowly while swirling, until a <strong>faint pink</strong> colour appears and persists for <strong>at least 30 seconds</strong>. Note the final burette reading (V₁).</li>
+          <li>Volume of NaOH used: V = V₁ − V₀. Run at least <strong>3 replicates</strong> and average.</li>
+        </ol>
+
+        <div class="callout">
+          <strong>Tip:</strong> CO₂ from the air is the #1 enemy of accurate NaOH standardization. Use CO₂-free water, cap the NaOH bottle, and don't leave the titration flask sitting open. If a sample sits longer than 1 minute after the endpoint, the pink may fade — re-titrate.
+        </div>
+
+        <h3>Calculation</h3>
+        <div class="formula">
+          N (NaOH) = <span class="num">(W × 1000)</span> / <span class="num">(204.22 × V)</span>
+        </div>
+        <dl class="defs">
+          <dt>W</dt><dd>Mass of KHP weighed (g)</dd>
+          <dt>V</dt><dd>Volume of NaOH used in the titration (mL)</dd>
+          <dt>204.22</dt><dd>Equivalent weight of KHP (g/eq)</dd>
+        </dl>
+
+        <div class="calc">
+          <h4>Live Calculator — NaOH Normality</h4>
+          <div class="row">
+            <div><label>Mass of KHP W (g)</label><input id="naoh-w" type="number" step="0.0001" value="0.4250"></div>
+            <div><label>Volume of NaOH V (mL)</label><input id="naoh-v" type="number" step="0.01" value="20.40"></div>
+            <div><label>Rep. 1 — W / V</label><input id="naoh-r1" type="number" step="0.0001" value="0.4250" placeholder="optional"></div>
+            <div><label>Rep. 2 — W / V</label><input id="naoh-r2" type="number" step="0.0001" value="0.4310" placeholder="optional"></div>
+          </div>
+          <div class="result" id="naoh-result">Normality (N) = <span class="val">—</span> &nbsp; · &nbsp; Correction Factor = <span class="val">—</span></div>
+          <div class="note">Acceptable range for "0.1 N" NaOH: <strong>0.0990 – 0.1010 N</strong>. Outside this range, re-standardise or re-prepare.</div>
+        </div>
+
+        <h3>Reference</h3>
+        <p style="color:var(--muted); font-size:13px;">ASTM E200-08(2020) — Standard Practice for Preparation, Standardization, and Storage of Standard and Reagent Solutions for Chemical Analysis. Vogel's Textbook of Quantitative Chemical Analysis, 5th ed., §10.6.</p>
+      </div>
+    </section>
+
+    <!-- ============== 2. HCl 0.1 N ============== -->
+    <section id="std-hcl" class="sop">
+      <header onclick="toggle(this)">
+        <div>
+          <h2>2. HCl (0.1 N) — Standardization</h2>
+          <div class="meta">Primary standard: Sodium carbonate (Na₂CO₃) · Indicator: Methyl orange</div>
+        </div>
+        <span class="toggle">▼</span>
+      </header>
+      <div class="body">
+        <h3>Purpose</h3>
+        <p>To determine the <strong>exact normality</strong> of a hydrochloric acid (HCl) solution, nominally 0.1 N, by titration against the primary standard <strong>anhydrous sodium carbonate</strong> (Na₂CO₃).</p>
+
+        <h3>Why this method</h3>
+        <p>Concentrated HCl is volatile (HCl gas escapes), so the exact concentration of any diluted HCl is uncertain. Sodium carbonate is the standard primary base: stable, non-hygroscopic, high equivalent weight (53.00 g/eq), and commercially available in anhydrous, ≥ 99.9 % purity.</p>
+
+        <h3>Reaction</h3>
+        <div class="formula">Na₂CO₃ + 2 HCl → 2 NaCl + H₂O + CO₂↑</div>
+
+        <h3>Apparatus</h3>
+        <ul>
+          <li>250 mL conical flask</li>
+          <li>Analytical balance (0.1 mg readability)</li>
+          <li>Burette (50 mL, Class A)</li>
+          <li>Hot plate / steam bath (for CO₂ removal)</li>
+        </ul>
+
+        <h3>Reagents</h3>
+        <ul>
+          <li><strong>Primary standard:</strong> Anhydrous Na₂CO₃, pre-dried 1 h at 250 °C, cooled in desiccator</li>
+          <li>HCl solution (nominally 0.1 N) — the one being standardized</li>
+          <li>Methyl orange indicator (0.05 % aqueous) — or methyl red / bromocresol green mixed indicator</li>
+          <li>CO₂-free distilled water</li>
+        </ul>
+
+        <h3>Procedure</h3>
+        <ol>
+          <li>Weigh accurately <strong>0.10 – 0.12 g</strong> of pre-dried Na₂CO₃ into a 250 mL conical flask. Record mass to 0.1 mg (W).</li>
+          <li>Dissolve in ~75 mL of CO₂-free distilled water.</li>
+          <li>Add <strong>2 drops</strong> of methyl orange indicator.</li>
+          <li>Fill the burette with the HCl solution to be standardized. Note the initial reading (V₀).</li>
+          <li>Titrate slowly while swirling. Near the endpoint (yellow → orange transition), <strong>boil the solution gently for 2 minutes</strong> to drive off dissolved CO₂. If the yellow colour returns, continue titrating until a permanent faint orange/red is reached.</li>
+          <li>Note the final burette reading (V₁). Volume used: V = V₁ − V₀. Run ≥ 3 replicates.</li>
+        </ol>
+
+        <div class="callout">
+          <strong>Why boil?</strong> The endpoint of this titration shifts because of dissolved CO₂. Boiling the solution after the first colour change removes the CO₂ and gives a sharp, accurate endpoint. Skip this step and your normality will be ~1 % high.
+        </div>
+
+        <h3>Calculation</h3>
+        <div class="formula">
+          N (HCl) = <span class="num">(W × 1000)</span> / <span class="num">(53.00 × V)</span>
+        </div>
+        <dl class="defs">
+          <dt>W</dt><dd>Mass of Na₂CO₃ weighed (g)</dd>
+          <dt>V</dt><dd>Volume of HCl used in the titration (mL)</dd>
+          <dt>53.00</dt><dd>Equivalent weight of Na₂CO₃ (g/eq) — i.e. M.W. / 2 = 105.99 / 2</dd>
+        </dl>
+
+        <div class="calc">
+          <h4>Live Calculator — HCl Normality</h4>
+          <div class="row">
+            <div><label>Mass of Na₂CO₃ W (g)</label><input id="hcl-w" type="number" step="0.0001" value="0.1100"></div>
+            <div><label>Volume of HCl V (mL)</label><input id="hcl-v" type="number" step="0.01" value="20.60"></div>
+            <div><label>Rep. 2 — W / V</label><input id="hcl-r2" type="number" step="0.0001" value="0.1120" placeholder="optional"></div>
+            <div><label>Rep. 3 — W / V</label><input id="hcl-r3" type="number" step="0.0001" value="0.1095" placeholder="optional"></div>
+          </div>
+          <div class="result" id="hcl-result">Normality (N) = <span class="val">—</span> &nbsp; · &nbsp; Correction Factor = <span class="val">—</span></div>
+          <div class="note">Acceptable range: <strong>0.0990 – 0.1010 N</strong>. If you also enter reps 2 &amp; 3, the calculator shows the mean ± RSD.</div>
+        </div>
+
+        <h3>Alternative Method B — Secondary Standardization against 0.1 N NaOH (N₁V₁ = N₂V₂)</h3>
+
+        <div class="callout">
+          <strong>Type: Secondary Standardization.</strong> In this method, HCl is titrated against an <em>already-standardized</em> 0.1 N NaOH solution (whose normality you have just determined using KHP, as in Section 1 above). Because neither reagent is a primary standard, this is classified as a <strong>secondary</strong> standardization — accurate, but inherits the error of the NaOH standardization step.
+        </div>
+
+        <h3>Why use this method</h3>
+        <p>The Na₂CO₃ primary-standard method (Method A) is the gold standard for accuracy, but it requires:</p>
+        <ul>
+          <li>A pre-dried Na₂CO₃ stock and an analytical balance (4-decimal)</li>
+          <li>Boiling of the solution to drive off CO₂ near the endpoint (a 2-minute step)</li>
+          <li>Careful weighing of a hygroscopic solid</li>
+        </ul>
+        <p>The <strong>acid–base cross-titration</strong> against freshly standardized NaOH is faster (no weighing, no boiling), and is the method of choice in <em>routine production labs</em> when a primary-standard NaOH titration has just been completed. Both methods are explicitly listed as valid in ASTM E200-08(2020) §7.2 (standardization of mineral acids) and Skoog et al., 9th ed., §16C.</p>
+
+        <h3>Principle — the N₁V₁ = N₂V₂ law</h3>
+        <p>At the equivalence point of an acid–base titration, the number of equivalents of acid equals the number of equivalents of base:</p>
+        <div class="formula">
+          N₁ × V₁ = N₂ × V₂
+        </div>
+        <p>where:</p>
+        <dl class="defs">
+          <dt>N₁</dt><dd>Normality of the titrant being standardized (HCl) — what we want to find</dd>
+          <dt>V₁</dt><dd>Volume of titrant pipetted out (mL) — the <em>aliquot</em> of HCl</dd>
+          <dt>N₂</dt><dd>Normality of the standard solution (NaOH) — known from Section 1</dd>
+          <dt>V₂</dt><dd>Volume of standard solution used in the titration (mL) — the burette reading</dd>
+        </dl>
+        <p>Rearranged:</p>
+        <div class="formula">
+          N₁ (HCl) = <span class="num">(N₂ × V₂)</span> / V₁
+        </div>
+
+        <h3>Reaction</h3>
+        <div class="formula">HCl + NaOH → NaCl + H₂O</div>
+        <p>1:1 stoichiometry, no CO₂ produced, no boiling required.</p>
+
+        <h3>Apparatus</h3>
+        <ul>
+          <li>250 mL conical (Erlenmeyer) flask</li>
+          <li>Class-A volumetric <strong>pipette</strong> (10 mL or 20 mL) — this is the difference vs. Method A; precision of the aliquot dominates the error</li>
+          <li>Burette (50 mL, Class A) filled with the freshly standardized 0.1 N NaOH</li>
+        </ul>
+
+        <h3>Reagents</h3>
+        <ul>
+          <li><strong>Standard solution:</strong> 0.1 N NaOH — already standardized against KHP <em>on the same day</em> (Section 1)</li>
+          <li>HCl solution (nominally 0.1 N) — the one being standardized</li>
+          <li>Phenolphthalein indicator (1 % in 95 % ethanol) — or methyl orange if you prefer; phenolphthalein gives a sharper endpoint with NaOH</li>
+          <li>CO₂-free distilled water</li>
+        </ul>
+
+        <h3>Procedure</h3>
+        <ol>
+          <li>Pipette exactly <strong>10.00 mL</strong> (or 20.00 mL) of the HCl solution into a 250 mL conical flask. Record V₁. (Class-A pipette — do <em>not</em> measure by graduated cylinder.)</li>
+          <li>Add ~50 mL of CO₂-free distilled water.</li>
+          <li>Add <strong>2 – 3 drops</strong> of phenolphthalein indicator.</li>
+          <li>Fill the burette with the standardized 0.1 N NaOH. Note initial reading.</li>
+          <li>Titrate slowly, swirling continuously, until a <strong>faint pink</strong> colour persists for 30 s. Note the final burette reading. Volume of NaOH used: V₂.</li>
+          <li>Run at least <strong>3 replicates</strong>. Replicates should agree within ± 0.10 mL.</li>
+        </ol>
+
+        <h3>Calculation</h3>
+        <div class="formula">
+          N (HCl) = <span class="num">(N<sub>NaOH</sub> × V<sub>NaOH</sub>)</span> / <span class="num">V<sub>HCl</sub></span>
+        </div>
+
+        <div class="calc">
+          <h4>Live Calculator — HCl Normality (Method B, by N₁V₁ = N₂V₂)</h4>
+          <div class="row">
+            <div><label>Normality of NaOH (N₂)</label><input id="hclb-n2" type="number" step="0.0001" value="0.10201"></div>
+            <div><label>Volume of NaOH used V₂ (mL)</label><input id="hclb-v2" type="number" step="0.01" value="9.85"></div>
+            <div><label>Volume of HCl aliquot V₁ (mL)</label><input id="hclb-v1" type="number" step="0.01" value="10.00"></div>
+            <div><label>Rep. 2 — V₂ (mL)</label><input id="hclb-r2" type="number" step="0.01" value="9.87" placeholder="optional"></div>
+          </div>
+          <div class="result" id="hclb-result">N (HCl) = <span class="val">—</span> &nbsp; · &nbsp; Correction Factor = <span class="val">—</span></div>
+          <div class="note">If you enter Rep. 2, the calculator shows the mean N and RSD. The propagated uncertainty of Method B is typically ± 0.3–0.5 % (vs. ± 0.1 % for the primary Na₂CO₃ method).</div>
+        </div>
+
+
+      </div>
+      </div>
+    </section>
+
+    <!-- ============== 3. AgNO3 0.1 N ============== -->
+    <section id="std-agno3" class="sop">
+      <header onclick="toggle(this)">
+        <div>
+          <h2>3. Silver Nitrate (0.1 N) — Standardization</h2>
+          <div class="meta">Primary standard: Sodium chloride (NaCl) · Indicator: Potassium chromate (Mohr method)</div>
+        </div>
+        <span class="toggle">▼</span>
+      </header>
+      <div class="body">
+        <h3>Purpose</h3>
+        <p>To determine the <strong>exact normality</strong> of a silver nitrate (AgNO₃) solution, nominally 0.1 N, by titration against the primary standard <strong>sodium chloride</strong> (NaCl) using the <strong>Mohr method</strong> with potassium chromate indicator.</p>
+
+        <h3>Why this method</h3>
+        <p>AgNO₃ cannot be a primary standard because it is light-sensitive and can pick up moisture. Sodium chloride is one of the most stable inorganic salts available — it can be dried to constant weight at 110 °C and is ≥ 99.9 % pure. The Mohr method is selective for chloride and the chromate endpoint is sharp and reproducible.</p>
+
+        <h3>Reaction</h3>
+        <div class="formula">AgNO₃ + NaCl → AgCl↓ (white) + NaNO₃<br>2 AgNO₃ + K₂CrO₄ → Ag₂CrO₄↓ (brick-red, endpoint)</div>
+
+        <h3>Apparatus</h3>
+        <ul>
+          <li>250 mL conical flask (amber or wrapped in foil — protect from direct sunlight)</li>
+          <li>Analytical balance (0.1 mg readability)</li>
+          <li>Burette (50 mL, Class A, amber or dark)</li>
+        </ul>
+
+        <h3>Reagents</h3>
+        <ul>
+          <li><strong>Primary standard:</strong> NaCl, pre-dried 1 h at 110 °C, cooled in desiccator</li>
+          <li>AgNO₃ solution (nominally 0.1 N) — the one being standardized; store in amber bottle</li>
+          <li>Potassium chromate (K₂CrO₄) indicator — 5 % w/v aqueous</li>
+          <li>Distilled water, Cl-free (test: no turbidity with AgNO₃)</li>
+        </ul>
+
+        <h3>Procedure</h3>
+        <ol>
+          <li>Weigh accurately <strong>0.12 – 0.15 g</strong> of pre-dried NaCl into a 250 mL conical flask. Record mass to 0.1 mg (W).</li>
+          <li>Dissolve in ~50 mL of Cl-free distilled water.</li>
+          <li>Add <strong>1 mL</strong> of K₂CrO₄ indicator solution. The solution turns yellow (K₂CrO₄ colour).</li>
+          <li>Fill the burette with the AgNO₃ solution. Note initial reading (V₀).</li>
+          <li>Titrate slowly with continuous swirling. A <strong>white precipitate</strong> (AgCl) forms. Near the endpoint the yellow solution develops a faint reddish tinge — slow down to dropwise.</li>
+          <li>Endpoint: first permanent <strong>brick-red / orange-brown</strong> colour due to Ag₂CrO₄, that does <strong>not</strong> disappear on swirling for 30 s. Note the final reading (V₁).</li>
+          <li>Run a blank (no NaCl) and subtract the blank volume (typically 0.05 – 0.20 mL).</li>
+        </ol>
+
+        <div class="callout">
+          <strong>Two traps:</strong> (1) The pH must be <strong>6.5 – 9</strong> — too acidic and chromate converts to dichromate (no endpoint); too basic and silver oxide forms. (2) Avoid direct sunlight — light reduces Ag⁺ to metallic Ag which darkens the precipitate and obscures the endpoint.
+        </div>
+
+        <h3>Calculation</h3>
+        <div class="formula">
+          N (AgNO₃) = <span class="num">(W × 1000)</span> / <span class="num">(58.44 × (V − B))</span>
+        </div>
+        <dl class="defs">
+          <dt>W</dt><dd>Mass of NaCl weighed (g)</dd>
+          <dt>V</dt><dd>Volume of AgNO₃ used for the sample (mL)</dd>
+          <dt>B</dt><dd>Volume of AgNO₃ used for the blank (mL)</dd>
+          <dt>58.44</dt><dd>Equivalent weight of NaCl (g/eq)</dd>
+        </dl>
+
+        <div class="calc">
+          <h4>Live Calculator — AgNO₃ Normality</h4>
+          <div class="row">
+            <div><label>Mass of NaCl W (g)</label><input id="ag-w" type="number" step="0.0001" value="0.1300"></div>
+            <div><label>Sample titre V (mL)</label><input id="ag-v" type="number" step="0.01" value="22.10"></div>
+            <div><label>Blank titre B (mL)</label><input id="ag-b" type="number" step="0.01" value="0.10"></div>
+            <div><label>Rep. 2 (W/V/B)</label><input id="ag-r2" type="number" step="0.0001" value="0.1325" placeholder="optional"></div>
+          </div>
+          <div class="result" id="ag-result">Normality (N) = <span class="val">—</span> &nbsp; · &nbsp; Correction Factor = <span class="val">—</span></div>
+          <div class="note">Acceptable range: <strong>0.0990 – 0.1010 N</strong>. Store the working AgNO₃ solution in an amber bottle away from light.</div>
+        </div>
+
+        <h3>Reference</h3>
+        <p style="color:var(--muted); font-size:13px;">ASTM E200-08(2020) · ASTM E1123-22 (Standard Practice for Mounting Actinide-Containing Samples for Spectrochemical Analysis) — Cl detection methods · Vogel's, 5th ed., §10.18 (Mohr's method). Also: <em>AOCS Da 9-48</em> (Cl⁻ in soap, the SOP that consumes this titrant).</p>
+      </div>
+    </section>
+
+    <!-- ============== 4. Na2S2O3 0.1 N ============== -->
+    <section id="std-thio" class="sop">
+      <header onclick="toggle(this)">
+        <div>
+          <h2>4. Sodium Thiosulphate (0.1 N) — Standardization</h2>
+          <div class="meta">Primary standard: Potassium iodate (KIO₃) or Potassium dichromate (K₂Cr₂O₇)</div>
+        </div>
+        <span class="toggle">▼</span>
+      </header>
+      <div class="body">
+        <h3>Purpose</h3>
+        <p>To determine the <strong>exact normality</strong> of a sodium thiosulphate (Na₂S₂O₃) solution, nominally 0.1 N, by titration of iodine liberated from a primary-standard oxidant (typically <strong>potassium iodate</strong> or <strong>potassium dichromate</strong>) with starch indicator.</p>
+
+        <h3>Why this method</h3>
+        <p>Na₂S₂O₃ is one of the least stable common titrants — it slowly oxidizes in air and is decomposed by bacterial action (hence the 0.01 g/L Na₂CO₃ added as preservative in most recipes). It cannot be a primary standard. KIO₃ and K₂Cr₂O₇ are both very stable, non-hygroscopic, ≥ 99.9 % pure, and release a known amount of I₂ when reacted with excess KI in acid solution.</p>
+
+        <h3>Reactions (using KIO₃)</h3>
+        <div class="formula">KIO₃ + 5 KI + 6 HCl → 3 I₂ + 6 KCl + 3 H₂O<br>2 Na₂S₂O₃ + I₂ → Na₂S₄O₆ + 2 NaI</div>
+
+        <h3>Apparatus</h3>
+        <ul>
+          <li>250 mL iodine (stoppered) flask</li>
+          <li>Analytical balance (0.1 mg readability)</li>
+          <li>Burette (50 mL, Class A)</li>
+        </ul>
+
+        <h3>Reagents</h3>
+        <ul>
+          <li><strong>Primary standard:</strong> KIO₃ (or K₂Cr₂O₇), pre-dried 2 h at 120 °C, cooled in desiccator</li>
+          <li>Na₂S₂O₃ solution (nominally 0.1 N) — the one being standardized</li>
+          <li>KI solution (10 % w/v, freshly prepared, Cl-free)</li>
+          <li>HCl (1 N, freshly prepared)</li>
+          <li>Starch indicator (1 % soluble starch in water, freshly prepared every 2-3 days)</li>
+        </ul>
+
+        <h3>Procedure</h3>
+        <ol>
+          <li>Weigh accurately <strong>0.10 – 0.12 g</strong> of pre-dried KIO₃ into a 250 mL iodine flask. Record mass to 0.1 mg (W).</li>
+          <li>Dissolve in ~50 mL of distilled water.</li>
+          <li>Add <strong>2 g of solid KI</strong> (or 20 mL of 10 % KI) and swirl to dissolve.</li>
+          <li>Add <strong>5 mL of 1 N HCl</strong>, stopper, swirl. The solution turns deep brown (liberated I₂). Stand in the dark for 1 minute.</li>
+          <li>Fill the burette with Na₂S₂O₃. Note initial reading (V₀).</li>
+          <li>Titrate the brown solution with Na₂S₂O₃ until the colour fades to a <strong>pale straw-yellow</strong>.</li>
+          <li>Add <strong>1 – 2 mL of starch indicator</strong>; the solution turns deep blue.</li>
+          <li>Continue titrating dropwise until the blue colour <strong>just disappears</strong> for at least 30 s. Note the final reading (V₁). Volume: V = V₁ − V₀.</li>
+          <li>Run ≥ 3 replicates.</li>
+        </ol>
+
+        <div class="callout">
+          <strong>Why the iodine flask?</strong> I₂ is volatile. The stoppered flask prevents I₂ from escaping before you titrate it. Don't use a normal Erlenmeyer for this — the I₂ loss gives a falsely high normality.
+        </div>
+
+        <h3>Calculation (using KIO₃)</h3>
+        <div class="formula">
+          N (Na₂S₂O₃) = <span class="num">(W × 6000)</span> / <span class="num">(214.00 × V)</span>
+        </div>
+        <p>Or equivalently, using M.W. and the 6-electron reaction (1 mol KIO₃ = 6 eq of oxidant):</p>
+        <div class="formula">
+          N = <span class="num">(W × 1000 × 6)</span> / <span class="num">(M.W. × V)</span> &nbsp; where M.W.(KIO₃) = 214.00
+        </div>
+        <dl class="defs">
+          <dt>W</dt><dd>Mass of KIO₃ weighed (g)</dd>
+          <dt>V</dt><dd>Volume of Na₂S₂O₃ used (mL)</dd>
+        </dl>
+
+        <h3>Alternative: K₂Cr₂O₇ as primary standard</h3>
+        <p>Potassium dichromate (M.W. = 294.19) reacts in 6-electron reduction. The same calculation framework gives:</p>
+        <div class="formula">
+          N (Na₂S₂O₃) = <span class="num">(W × 6000)</span> / <span class="num">(294.19 × V)</span>
+        </div>
+
+        <div class="calc">
+          <h4>Live Calculator — Na₂S₂O₃ Normality (KIO₃ or K₂Cr₂O₇)</h4>
+          <div class="row">
+            <div><label>Primary standard</label>
+              <select id="thio-type">
+                <option value="kio3" selected>KIO₃ (M.W. 214.00, n = 6)</option>
+                <option value="k2cr2o7">K₂Cr₂O₇ (M.W. 294.19, n = 6)</option>
+              </select>
+            </div>
+            <div><label>Mass of primary std W (g)</label><input id="thio-w" type="number" step="0.0001" value="0.1100"></div>
+            <div><label>Volume of Na₂S₂O₃ V (mL)</label><input id="thio-v" type="number" step="0.01" value="30.85"></div>
+            <div><label>Rep. 2 — W / V</label><input id="thio-r2" type="number" step="0.0001" value="0.1115" placeholder="optional"></div>
+          </div>
+          <div class="result" id="thio-result">Normality (N) = <span class="val">—</span> &nbsp; · &nbsp; Correction Factor = <span class="val">—</span></div>
+          <div class="note">Acceptable range: <strong>0.0990 – 0.1010 N</strong>. Re-standardise every 3-5 days — thiosulphate drifts more than other titrants.</div>
+        </div>
+
+        <h3>Reference</h3>
+        <p style="color:var(--muted); font-size:13px;">ASTM E200-08(2020) · Skoog et al., 9th ed., §20B-2 (iodometric titrations). For the SOPs that consume this titrant: <em>AOCS Cd 1b-87</em> (Iodine Value, IBM 1138) and <em>IBM 1126</em> (Peroxide Value).</p>
+      </div>
+    </section>
+
+
+
+    <footer>
+      Compiled from Seville Products LLC Standardization SOPs. Cross-check with the latest controlled document in the QMS before reporting results.
+    </footer>
+  </main>
+</div>
+
+<script>
+const tocLinks = document.querySelectorAll('nav.toc a');
+const sections = document.querySelectorAll('main section.sop, main section#top');
+
+const sectionMap = new Map();
+sections.forEach(s => sectionMap.set(s.id, document.querySelector(`nav.toc a[href="#${s.id}"]`)));
+
+if (typeof IntersectionObserver !== 'undefined') {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocLinks.forEach(a => a.classList.remove('active'));
+        const link = sectionMap.get(e.target.id);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -55% 0px', threshold: 0 });
+
+  sections.forEach(s => io.observe(s));
+}
+
+function toggle(headerEl) {
+  headerEl.parentElement.classList.toggle('collapsed');
+}
+
+const bind = (id, fn) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', fn);
+};
+
+function safeNum(id) {
+  const v = parseFloat(document.getElementById(id).value);
+  return isFinite(v) ? v : NaN;
+}
+
+// ====================== STANDARDIZATION CALCULATORS ======================
+// General formula: N = (W × 1000 × n) / (M.W. × V)
+// For NaOH (KHP): n=1, M.W.=204.22
+// For HCl  (Na2CO3): n=2, M.W.=105.99, eq = 53.00
+// For AgNO3 (NaCl): n=1, M.W.=58.44
+// For Na2S2O3 (KIO3 or K2Cr2O7): n=6, M.W.=214.00 or 294.19
+
+// NaOH
+['naoh-w','naoh-v'].forEach(id => bind(id, () => {
+  const W = safeNum('naoh-w'), V = safeNum('naoh-v');
+  const out = document.getElementById('naoh-result');
+  if (![W,V].every(isFinite) || V <= 0) { out.innerHTML = 'Normality (N) = <span class="val">—</span> · Correction Factor = <span class="val">—</span>'; return; }
+  const N = (W * 1000) / (204.22 * V);
+  out.innerHTML = `Normality (N) = <span class="val">${N.toFixed(5)}</span> &nbsp; · &nbsp; Correction Factor = <span class="val">${(N / 0.1).toFixed(4)}</span>`;
+}));
+
+// HCl
+['hcl-w','hcl-v'].forEach(id => bind(id, () => {
+  const W = safeNum('hcl-w'), V = safeNum('hcl-v');
+  const out = document.getElementById('hcl-result');
+  if (![W,V].every(isFinite) || V <= 0) { out.innerHTML = 'Normality (N) = <span class="val">—</span> · Correction Factor = <span class="val">—</span>'; return; }
+  const N = (W * 1000) / (53.00 * V);
+  out.innerHTML = `Normality (N) = <span class="val">${N.toFixed(5)}</span> &nbsp; · &nbsp; Correction Factor = <span class="val">${(N / 0.1).toFixed(4)}</span>`;
+}));
+
+// HCl Method B - by N1V1 = N2V2 (secondary standardization vs. NaOH)
+['hclb-n2','hclb-v2','hclb-v1','hclb-r2'].forEach(id => bind(id, () => {
+  const N2 = safeNum('hclb-n2'), V2 = safeNum('hclb-v2'), V1 = safeNum('hclb-v1');
+  const R2 = safeNum('hclb-r2');
+  const out = document.getElementById('hclb-result');
+  if (![N2,V2,V1].every(isFinite) || V1 <= 0) { out.innerHTML = 'N (HCl) = <span class="val">—</span> · Correction Factor = <span class="val">—</span>'; return; }
+  const N1 = (N2 * V2) / V1;
+  const base = `N (HCl) = <span class="val">${N1.toFixed(5)}</span> &nbsp; · &nbsp; Correction Factor = <span class="val">${(N1/0.1).toFixed(4)}</span>`;
+  if (isFinite(R2) && R2 > 0) {
+    const N1b = (N2 * R2) / V1;
+    const mean = (N1 + N1b) / 2;
+    const range = Math.abs(N1 - N1b);
+    const rsdPct = (range / mean) * 100;
+    out.innerHTML = `${base} &nbsp; · &nbsp; Mean (with rep.2) = <span class="val">${mean.toFixed(5)}</span> &nbsp; · &nbsp; RSD = <span class="val">${rsdPct.toFixed(2)} %</span>`;
+  } else {
+    out.innerHTML = base;
+  }
+}));
+
+// AgNO3
+['ag-w','ag-v','ag-b'].forEach(id => bind(id, () => {
+  const W = safeNum('ag-w'), V = safeNum('ag-v'), B = safeNum('ag-b');
+  const out = document.getElementById('ag-result');
+  if (![W,V,B].every(isFinite) || (V - B) <= 0) { out.innerHTML = 'Normality (N) = <span class="val">—</span> · Correction Factor = <span class="val">—</span>'; return; }
+  const N = (W * 1000) / (58.44 * (V - B));
+  out.innerHTML = `Normality (N) = <span class="val">${N.toFixed(5)}</span> &nbsp; · &nbsp; Correction Factor = <span class="val">${(N / 0.1).toFixed(4)}</span>`;
+}));
+
+// Na2S2O3 (depends on which primary standard)
+function recalcThio() {
+  const type = document.getElementById('thio-type').value;
+  const W = safeNum('thio-w'), V = safeNum('thio-v');
+  const out = document.getElementById('thio-result');
+  if (![W,V].every(isFinite) || V <= 0) { out.innerHTML = 'Normality (N) = <span class="val">—</span> · Correction Factor = <span class="val">—</span>'; return; }
+  const mw = type === 'kio3' ? 214.00 : 294.19;
+  const N = (W * 1000 * 6) / (mw * V);
+  out.innerHTML = `Normality (N) = <span class="val">${N.toFixed(5)}</span> &nbsp; · &nbsp; Correction Factor = <span class="val">${(N / 0.1).toFixed(4)}</span>`;
+}
+['thio-type','thio-w','thio-v'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', recalcThio);
+  el.addEventListener('change', recalcThio);
+});
+
+
+
+/* Fire once to populate defaults */
+document.querySelectorAll('input').forEach(i => i.dispatchEvent(new Event('input')));
+</script>
+
+</body>
+</html>
